@@ -45,5 +45,11 @@ COPY docker/profile.sh /etc/profile.d/opencode.sh
 COPY docker/ssh_config /etc/ssh/ssh_config.d/opencode.conf
 
 USER opencode
-WORKDIR /home/opencode/projects
+# The image's workdir is the cwd of every command run in this image, and `main`
+# is mounted over the whole home directory, so a workdir below `~` (such as
+# `~/projects`) does not exist until the package creates it — and a command
+# whose cwd is missing cannot start at all, not even the mkdir that would create
+# it. Keep the workdir at the home directory itself and give the daemon
+# `cwd: ~/projects` in `main.ts` instead.
+WORKDIR /home/opencode
 ENTRYPOINT ["opencode"]

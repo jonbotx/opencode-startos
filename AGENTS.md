@@ -14,6 +14,12 @@ bare clone with no workspace, the full guide is at <https://docs.start9.com/pack
 - **Run OpenCode as the image's `opencode` user (uid 1000, `runUid` in `utils.ts`).**
   Anything the package writes into `main` from the JS side must go through
   `giveToRunUser`, or OpenCode loses write access to it.
+- **Keep the image's `WORKDIR` at `/home/opencode` (the home directory itself).**
+  The image workdir is the cwd of every command the package runs in that image, and
+  `main` is mounted over `~`, so a workdir below `~` — `~/projects`, say — does not
+  exist until the package creates it. A command whose cwd is missing cannot start at
+  all, not even the `mkdir` that would create it, so the daemon takes
+  `cwd: ~/projects` in `main.ts` instead of the image declaring it.
 - **Deliver the password and provider API keys only through the environment.** OpenCode
   reads the password from `OPENCODE_PASSWORD` and each provider key from
   `OPENCODE_KEY_<ID>`; don't write either into a config file.

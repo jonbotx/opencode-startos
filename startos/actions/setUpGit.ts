@@ -4,7 +4,8 @@ import { homeDir, runUser } from '../utils'
 
 const { InputSpec, Value } = sdk
 
-const sshKey = `${homeDir}/.ssh/id_ed25519`
+const sshDir = `${homeDir}/.ssh`
+const sshKey = `${sshDir}/id_ed25519`
 
 const homeMount = sdk.Mounts.of().mountVolume({
   volumeId: 'main',
@@ -82,6 +83,10 @@ export const setUpGit = sdk.Action.withInput(
           ['git', 'config', '--global', 'user.email', input.email],
           { user: runUser },
         )
+        // ssh-keygen does not create the directory it writes the key into.
+        await sub.execFail(['mkdir', '-p', '-m', '700', sshDir], {
+          user: runUser,
+        })
         await sub.execFail(
           [
             'sh',

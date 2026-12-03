@@ -97,6 +97,9 @@ export const main = sdk.setupMain(async ({ effects }) => {
           '--port',
           String(uiPort),
         ]),
+        // Where the web app's folder picker opens and new sessions start.
+        // `projects-dir` has created it by the time this starts.
+        cwd: projectsDir,
         env: {
           OPENCODE_PASSWORD: adminPassword,
           OPENCODE_DISABLE_AUTOUPDATE: '1',
